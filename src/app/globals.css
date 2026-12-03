@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg: #0f1217;
-  --surface: #151a21;
-  --card: #1a2028;
-  --text: #f6f3eb;
-  --title: #f6f3eb;
-  --muted: #b1ac9f;
+  --bg: #111315;
+  --surface: #181b1e;
+  --card: #1a1d20;
+  --text: #f2efe7;
+  --title: #f2efe7;
+  --muted: #aaa99f;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --accent: #f2b366;
-  --accent-2: #8ec5ff;
-  --accent-3: #7dd9a6;
+  --accent: #d97757;
+  --accent-2: #4f78b6;
+  --accent-3: #7d9fc9;
   --accent-4: #d7a8ff;
   --accent-5: #ffd98b;
   --nav-bg: rgba(9, 11, 15, 0.72);
@@ -22,17 +22,17 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f8f6f0;
-  --surface: #ebe6dc;
-  --card: #ffffff;
-  --text: #2d2820;
-  --title: #1a1612;
-  --muted: #4a443c;
+  --bg: #f2efe7;
+  --surface: #e8e4da;
+  --card: #faf8f2;
+  --text: #282923;
+  --title: #171812;
+  --muted: #64665d;
   --border: rgba(26, 22, 18, 0.12);
   --border-strong: rgba(26, 22, 18, 0.22);
-  --accent: #b8860b;
-  --accent-2: #1d6dd0;
-  --accent-3: #0d7d4a;
+  --accent: #b85f43;
+  --accent-2: #4f78b6;
+  --accent-3: #355d8f;
   --accent-4: #6d28d9;
   --accent-5: #c2770e;
   --nav-bg: rgba(248, 246, 240, 0.88);

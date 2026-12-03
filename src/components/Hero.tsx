@@ -2,48 +2,135 @@
 
 import { useEffect, useRef } from "react";
 
-type Blob = {
-  color: string;
-  size: string;
-  delay: string;
-  top?: string;
-  right?: string;
-  bottom?: string;
-  left?: string;
-};
-
-const blobs: Blob[] = [
-  { color: "var(--accent)", size: "360px", delay: "0s", top: "-110px", right: "-120px" },
-  { color: "var(--accent-2)", size: "280px", delay: "1.8s", bottom: "-70px", left: "20%" },
-  { color: "var(--accent-3)", size: "260px", delay: "3.2s", top: "38%", left: "-100px" },
-];
-
 export default function Hero() {
   const glowRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const cursorDotRef = useRef<HTMLDivElement>(null);
+  const cursorRingRef = useRef<HTMLDivElement>(null);
+  const cursorPosition = useRef({ x: -100, y: -100 });
+  const ringPosition = useRef({ x: -100, y: -100 });
 
   useEffect(() => {
-    const handler = (event: MouseEvent) => {
-      if (window.innerWidth < 768) return;
-      if (!glowRef.current) return;
-      glowRef.current.style.left = `${event.clientX}px`;
-      glowRef.current.style.top = `${event.clientY}px`;
+    const canUseCustomCursor =
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!canUseCustomCursor) return;
+
+    let animationFrame = 0;
+
+    const renderCursor = () => {
+      const ringEase = 0.14;
+      ringPosition.current.x +=
+        (cursorPosition.current.x - ringPosition.current.x) * ringEase;
+      ringPosition.current.y +=
+        (cursorPosition.current.y - ringPosition.current.y) * ringEase;
+
+      if (cursorDotRef.current) {
+        cursorDotRef.current.style.transform =
+          `translate3d(${cursorPosition.current.x}px, ${cursorPosition.current.y}px, 0) translate(-50%, -50%)`;
+      }
+      if (cursorRingRef.current) {
+        cursorRingRef.current.style.transform =
+          `translate3d(${ringPosition.current.x}px, ${ringPosition.current.y}px, 0) translate(-50%, -50%)`;
+      }
+      animationFrame = window.requestAnimationFrame(renderCursor);
     };
 
+    const handler = (event: MouseEvent) => {
+      const x = event.clientX;
+      const y = event.clientY;
+      cursorPosition.current = { x, y };
+
+      if (window.innerWidth < 768) return;
+      if (glowRef.current) {
+        glowRef.current.style.left = `${x}px`;
+        glowRef.current.style.top = `${y}px`;
+      }
+      if (fieldRef.current) {
+        const offsetX = (x / window.innerWidth - 0.5) * 18;
+        const offsetY = (y / window.innerHeight - 0.5) * 18;
+        fieldRef.current.style.setProperty("--field-x", `${offsetX}px`);
+        fieldRef.current.style.setProperty("--field-y", `${offsetY}px`);
+      }
+    };
+
+    const onEnterInteractive = (event: Event) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest("a, button")) return;
+      cursorRingRef.current?.classList.add("is-active");
+    };
+
+    const onLeaveInteractive = (event: Event) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest("a, button")) return;
+      cursorRingRef.current?.classList.remove("is-active");
+    };
+
+    const magneticButtons = Array.from(
+      document.querySelectorAll<HTMLElement>(".hero-actions a")
+    );
+    const cleanupMagnetic: Array<() => void> = [];
+
+    magneticButtons.forEach((button) => {
+      const move = (event: MouseEvent) => {
+        if (window.innerWidth < 768) return;
+        const rect = button.getBoundingClientRect();
+        const x = event.clientX - (rect.left + rect.width / 2);
+        const y = event.clientY - (rect.top + rect.height / 2);
+        button.style.transform = `translate(${x * 0.12}px, ${y * 0.16}px)`;
+      };
+      const reset = () => {
+        button.style.transform = "";
+      };
+      button.addEventListener("mousemove", move);
+      button.addEventListener("mouseleave", reset);
+      cleanupMagnetic.push(() => {
+        button.removeEventListener("mousemove", move);
+        button.removeEventListener("mouseleave", reset);
+      });
+    });
+
     window.addEventListener("mousemove", handler);
-    return () => window.removeEventListener("mousemove", handler);
+    document.addEventListener("mouseover", onEnterInteractive);
+    document.addEventListener("mouseout", onLeaveInteractive);
+    document.documentElement.classList.add("custom-cursor");
+    animationFrame = window.requestAnimationFrame(renderCursor);
+
+    return () => {
+      window.removeEventListener("mousemove", handler);
+      document.removeEventListener("mouseover", onEnterInteractive);
+      document.removeEventListener("mouseout", onLeaveInteractive);
+      document.documentElement.classList.remove("custom-cursor");
+      cleanupMagnetic.forEach((cleanup) => cleanup());
+      window.cancelAnimationFrame(animationFrame);
+    };
   }, []);
 
   return (
     <>
       <style>{`
-        @keyframes floatBlob {
-          0%, 100% { transform: translate(0, 0); }
-          50% { transform: translate(18px, -20px); }
-        }
-
         @keyframes revealUp {
           from { opacity: 0; transform: translateY(24px); }
           to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes contourDrift {
+          0%, 100% { transform: translate(var(--field-x, 0), var(--field-y, 0)) rotate(-8deg) scale(1); }
+          50% { transform: translate(var(--field-x, 0), var(--field-y, 0)) rotate(4deg) scale(1.06); }
+        }
+
+        @keyframes signalPulse {
+          0%, 100% { opacity: 0.18; transform: scale(0.72); }
+          45% { opacity: 0.9; transform: scale(1); }
+          65% { opacity: 0.28; transform: scale(1.24); }
+        }
+
+        @keyframes grainShift {
+          0%, 100% { background-position: 0 0; }
+          25% { background-position: 9px -7px; }
+          50% { background-position: -6px 11px; }
+          75% { background-position: 12px 5px; }
         }
 
         .hero {
@@ -113,6 +200,157 @@ export default function Hero() {
           line-height: 1.75;
           margin-bottom: 34px;
           text-wrap: balance;
+        }
+
+        .hero-field {
+          --field-x: 0px;
+          --field-y: 0px;
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          overflow: hidden;
+          mask-image: linear-gradient(to right, transparent 5%, black 38%, black 78%, transparent 100%);
+        }
+
+        .contour {
+          position: absolute;
+          border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+          border-radius: 44% 56% 61% 39% / 48% 42% 58% 52%;
+          will-change: transform;
+          animation: contourDrift 14s ease-in-out infinite;
+        }
+
+        .contour-one {
+          width: 520px;
+          height: 340px;
+          top: 11%;
+          right: -155px;
+          border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+        }
+
+        .contour-two {
+          width: 620px;
+          height: 420px;
+          top: 2%;
+          right: -210px;
+          border-color: color-mix(in srgb, var(--accent-2) 20%, transparent);
+          animation-duration: 18s;
+          animation-delay: -4s;
+        }
+
+        .contour-three {
+          width: 390px;
+          height: 260px;
+          right: -75px;
+          bottom: 8%;
+          border-color: color-mix(in srgb, var(--accent-2) 17%, transparent);
+          animation-duration: 20s;
+          animation-delay: -8s;
+        }
+
+        .hero-grain {
+          position: absolute;
+          inset: 0;
+          opacity: 0.11;
+          background-image:
+            radial-gradient(circle, var(--text) 0.5px, transparent 0.7px);
+          background-size: 8px 8px;
+          mask-image: linear-gradient(110deg, transparent 20%, black 58%, transparent 88%);
+          animation: grainShift 9s steps(4) infinite;
+        }
+
+        .signal-point {
+          position: absolute;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: var(--accent);
+          box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+          animation: signalPulse 5s ease-in-out infinite;
+        }
+
+        .signal-one { top: 22%; right: 18%; }
+        .signal-two { top: 62%; right: 8%; animation-delay: -1.7s; background: var(--accent-2); }
+        .signal-three { top: 74%; right: 31%; animation-delay: -3.2s; }
+        .signal-four { top: 34%; right: 43%; animation-delay: -2.4s; background: var(--accent-2); }
+
+        .hero-glow {
+          position: fixed;
+          width: 300px;
+          height: 300px;
+          border-radius: 50%;
+          background:
+            radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent), transparent 68%);
+          pointer-events: none;
+          transform: translate(-50%, -50%);
+          transition: left 0.16s linear, top 0.16s linear;
+          z-index: 1;
+        }
+
+        .cursor-dot,
+        .cursor-ring {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 1200;
+          pointer-events: none;
+          will-change: transform;
+        }
+
+        .cursor-dot {
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: var(--accent);
+          box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+        }
+
+        .cursor-ring {
+          width: 34px;
+          height: 34px;
+          border: 1px solid color-mix(in srgb, var(--text) 58%, transparent);
+          border-radius: 50%;
+          transition: width 0.18s ease, height 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .cursor-ring::before,
+        .cursor-ring::after {
+          content: "";
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          background: color-mix(in srgb, var(--accent) 55%, transparent);
+          transform: translate(-50%, -50%);
+        }
+
+        .cursor-ring::before {
+          width: 6px;
+          height: 1px;
+        }
+
+        .cursor-ring::after {
+          width: 1px;
+          height: 6px;
+        }
+
+        .cursor-ring.is-active {
+          width: 54px;
+          height: 54px;
+          background: color-mix(in srgb, var(--accent) 10%, transparent);
+          border-color: var(--accent);
+        }
+
+        .custom-cursor,
+        .custom-cursor a,
+        .custom-cursor button {
+          cursor: none;
+        }
+
+        .custom-cursor .cursor-dot,
+        .custom-cursor .cursor-ring {
+          display: block;
         }
 
         .hero-actions {
@@ -190,44 +428,35 @@ export default function Hero() {
             min-width: 100%;
           }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+          .contour,
+          .signal-point,
+          .hero-grain {
+            animation: none !important;
+          }
+        }
       `}</style>
 
       <div
         ref={glowRef}
-        style={{
-          position: "fixed",
-          width: "260px",
-          height: "260px",
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 72%)",
-          pointerEvents: "none",
-          transform: "translate(-50%, -50%)",
-          transition: "left 0.25s ease, top 0.25s ease",
-          zIndex: 0,
-        }}
+        className="hero-glow"
+        aria-hidden="true"
       />
+      <div ref={cursorDotRef} className="cursor-dot" aria-hidden="true" />
+      <div ref={cursorRingRef} className="cursor-ring" aria-hidden="true" />
 
       <section id="about" className="hero">
-        {blobs.map((blob) => (
-          <div
-            key={`${blob.color}-${blob.delay}`}
-            style={{
-              position: "absolute",
-              width: blob.size,
-              height: blob.size,
-              borderRadius: "50%",
-              filter: "blur(76px)",
-              opacity: 0.24,
-              background: blob.color,
-              animation: `floatBlob 8s ease-in-out ${blob.delay} infinite`,
-              top: blob.top,
-              right: blob.right,
-              bottom: blob.bottom,
-              left: blob.left,
-            }}
-          />
-        ))}
+        <div ref={fieldRef} className="hero-field" aria-hidden="true">
+          <div className="contour contour-one" />
+          <div className="contour contour-two" />
+          <div className="contour contour-three" />
+          <div className="hero-grain" />
+          <div className="signal-point signal-one" />
+          <div className="signal-point signal-two" />
+          <div className="signal-point signal-three" />
+          <div className="signal-point signal-four" />
+        </div>
 
         <div className="hero-content section-content">
           <div className="hero-chip">
