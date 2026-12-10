@@ -17,7 +17,7 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "Nikita Surani - Software Engineer",
   description:
-    "Full-stack Software Engineer with 4+ years of experience building scalable backend systems and modern web applications.",
+    "Full-stack Software Engineer with 4+ years of experience building scalable, production-grade systems on AWS and DigitalOcean, and leading engineering teams.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

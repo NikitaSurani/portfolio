@@ -117,8 +117,8 @@ export const projects = [
     badgeColor: "backend",
     title: "TravelBuddy (EKAKI)",
     description:
-      "Community platform that helps solo travelers find companions, chat, create groups, and share experiences.",
-    tech: ["NestJS", "MySQL", "Prisma", "Socket.io", "Firebase", "AWS S3", "AWS EC2"],
+      "Community platform that helps solo travelers find companions, chat, create groups, and share experiences. Cut p95 latency of the trip-recommendation API from 500 ms to 150 ms (-70%) via N+1 fixes, composite indexes, and Redis caching with event-driven invalidation.",
+    tech: ["NestJS", "MySQL", "Prisma", "Redis", "Socket.io", "Firebase", "AWS S3", "AWS EC2"],
     link: "",
   },
   {
@@ -146,8 +146,30 @@ export const projects = [
     badgeColor: "backend",
     title: "RiddIo",
     description:
-      "Developed backend for Ridd.io, a platform connecting users with nearby donation stations and recycling centers. Built RESTful APIs supporting dual roles (User & Service Provider), integrated Google Places API for location-based service discovery, and implemented CSV import/export for bulk service provider management.",
+      "Developed backend for Ridd.io, a platform connecting users with nearby donation stations and recycling centers. Built RESTful APIs supporting dual roles (User & Service Provider), integrated Google Places API for location-based service discovery, implemented RBAC, and added CSV import/export for bulk service provider management.",
     tech: ["NestJS", "MySQL", "Prisma", "Google Place API", "DigitalOcean"],
+    link: "",
+  },
+  {
+    id: "mestreia",
+    num: "12",
+    badge: "Backend",
+    badgeColor: "backend",
+    title: "MESTRE.IA",
+    description:
+      "Designed and implemented end-to-end Stripe payment workflows supporting one-time payments, subscriptions, refunds, and withdrawals with idempotent, webhook-driven processing.",
+    tech: ["NestJS", "Stripe", "Webhooks", "PostgreSQL"],
+    link: "",
+  },
+  {
+    id: "curatedflavor",
+    num: "13",
+    badge: "Backend",
+    badgeColor: "backend",
+    title: "Curated Flavor",
+    description:
+      "Built an LLM recipe-generation pipeline with JSON-schema validation, bounded retries, and fallback handling, achieving a 90% valid-output rate.",
+    tech: ["Node.js", "OpenAI API", "JSON Schema", "TypeScript"],
     link: "",
   },
 ];

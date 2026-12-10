@@ -471,9 +471,12 @@ export default function Hero() {
           </h1>
 
           <p className="hero-copy">
-            Software Engineer with <b>4+ years</b> of experience building
-            production-grade backend systems in NestJS, Node.js, and TypeScript,
-            with strong frontend delivery in React.js and Next.js.
+            Full-stack Software Engineer with <b>4+ years</b> of experience
+            building scalable, production-grade systems on NestJS, Node.js,
+            React, and Next.js, deployed on <b>AWS and DigitalOcean</b>. Grown
+            from shipping features to owning end-to-end architecture, now
+            leading engineers while championing quality, performance, and
+            reliability.
           </p>
 
           <div className="hero-actions">
@@ -493,8 +496,9 @@ export default function Hero() {
           <div className="hero-stats">
             {[
               { value: "4+", label: "Years Experience" },
-              { value: "10+", label: "Projects Delivered" },
-              { value: "5+", label: "Core Technologies" },
+              { value: "6", label: "Client Products Led" },
+              { value: "-70%", label: "API p95 Latency Cut" },
+              { value: "1000+", label: "Concurrent Users Load-Tested" },
             ].map((item) => (
               <div key={item.label} className="hero-stat">
                 <strong>{item.value}</strong>
