@@ -158,7 +158,7 @@ export const projects = [
     title: "MESTRE.IA",
     description:
       "Designed and implemented end-to-end Stripe payment workflows supporting one-time payments, subscriptions, refunds, and withdrawals with idempotent, webhook-driven processing.",
-    tech: ["NestJS", "Stripe", "Webhooks", "PostgreSQL"],
+    tech: ["Stripe", "Webhooks"],
     link: "",
   },
   {
@@ -169,7 +169,7 @@ export const projects = [
     title: "Curated Flavor",
     description:
       "Built an LLM recipe-generation pipeline with JSON-schema validation, bounded retries, and fallback handling, achieving a 90% valid-output rate.",
-    tech: ["Node.js", "OpenAI API", "JSON Schema", "TypeScript"],
+    tech: ["OpenAI API", "JSON Schema"],
     link: "",
   },
 ];

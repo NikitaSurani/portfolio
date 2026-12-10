@@ -467,7 +467,7 @@ export default function Hero() {
           <h1 className="hero-title">
             Nikita Surani
             <br />
-            <span className="gradient-text">Software Engineer </span>
+            <span className="gradient-text">Full-stack Software Engineer</span>
           </h1>
 
           <p className="hero-copy">
@@ -490,6 +490,14 @@ export default function Hero() {
               className="cta-btn-secondary"
             >
               LinkedIn
+            </a>
+            <a
+              href="/Nikita_Surani_Resume.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="cta-btn-secondary"
+            >
+              View Resume
             </a>
           </div>
 
